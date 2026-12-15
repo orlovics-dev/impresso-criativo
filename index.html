@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Impresso Criativo | Brindes e Impressos Personalizados</title>
+  <meta name="description" content="Copos, sacolas, agendas e brindes personalizados. Monte seu pedido e finalize direto no WhatsApp.">
+  <meta name="theme-color" content="#e91e63">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { DEFAULT: '#e91e63', dark: '#c2185b', soft: '#fce4ec' },
+            ink: '#111827',
+            paper: '#f8f9fa',
+            violet: { brand: '#7c3aed' }
+          },
+          fontFamily: { sans: ['Poppins', 'ui-sans-serif', 'system-ui', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    html { scroll-behavior: smooth; scroll-padding-top: 9rem; }
+    body { background: #f8f9fa; color: #111827; }
+    .hero-bg {
+      background:
+        radial-gradient(circle at 15% 20%, rgba(255,255,255,.18) 0, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(255,255,255,.12) 0, transparent 45%),
+        linear-gradient(120deg, #e91e63 0%, #b5179e 55%, #7c3aed 100%);
+    }
+    .card-img { aspect-ratio: 1 / 1; }
+    .product-card:hover .card-img i.big { transform: scale(1.12) rotate(-4deg); }
+    .product-card:hover .quick { opacity: 1; transform: translateY(0); }
+    .quick { opacity: 0; transform: translateY(8px); transition: all .25s ease; }
+    @media (hover: none) { .quick { opacity: 1; transform: none; } }
+    .drawer { transform: translateX(100%); transition: transform .3s ease; }
+    .drawer.open { transform: translateX(0); }
+    .overlay { opacity: 0; pointer-events: none; transition: opacity .3s ease; }
+    .overlay.open { opacity: 1; pointer-events: auto; }
+    .pulse-ring { animation: pulse 2.2s infinite; }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(37,211,102,.55); }
+      70% { box-shadow: 0 0 0 16px rgba(37,211,102,0); }
+      100% { box-shadow: 0 0 0 0 rgba(37,211,102,0); }
+    }
+    .toast { transition: all .3s ease; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; }
+    .toast.show { transform: translate(-50%, 0); opacity: 1; }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+
+<body class="font-sans antialiased">
+
+  <!-- Faixa superior -->
+  <div class="bg-ink text-white text-xs sm:text-sm text-center py-2 px-4">
+    <i class="fa-solid fa-truck-fast text-brand mr-1"></i>
+    Peça seu orçamento personalizado em minutos pelo <strong>WhatsApp</strong>
+  </div>
+
+  <!-- Header fixo -->
+  <header class="sticky top-0 z-40 bg-white shadow-sm">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="flex items-center gap-3 py-3">
+        <button id="btnMenu" class="lg:hidden w-10 h-10 rounded-full hover:bg-brand-soft text-ink" aria-label="Abrir categorias">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <a href="#topo" class="flex items-center gap-2 shrink-0" id="topo" aria-label="Impresso Criativo - início">
+          <span class="w-10 h-10 rounded-xl hero-bg grid place-items-center text-white text-lg">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+          </span>
+          <span class="leading-none hidden sm:block">
+            <span class="block text-lg font-extrabold text-ink">Impresso</span>
+            <span class="block text-lg font-extrabold text-brand -mt-0.5">Criativo</span>
+          </span>
+        </a>
+
+        <!-- Busca centralizada (desktop) -->
+        <form id="searchForm" class="hidden md:flex flex-1 max-w-2xl mx-auto" role="search" onsubmit="return false">
+          <label for="search" class="sr-only">Buscar produtos</label>
+          <div class="relative w-full">
+            <input id="search" type="search" placeholder="Buscar copos, sacolas, agendas..." autocomplete="off"
+              class="w-full h-11 pl-5 pr-14 rounded-full border-2 border-gray-200 bg-paper focus:bg-white focus:border-brand outline-none transition">
+            <button type="submit" class="absolute right-1 top-1 w-9 h-9 rounded-full bg-brand text-white hover:bg-brand-dark transition" aria-label="Buscar">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </button>
+          </div>
+        </form>
+
+        <div class="ml-auto flex items-center gap-1 sm:gap-2">
+          <a href="#contato" class="hidden lg:inline-flex items-center gap-2 px-3 py-2 rounded-full text-sm font-medium hover:bg-brand-soft">
+            <i class="fa-regular fa-circle-question text-brand"></i> Ajuda
+          </a>
+          <button id="btnCart" class="relative flex items-center gap-2 px-3 sm:px-4 h-11 rounded-full bg-ink text-white hover:bg-brand transition" aria-label="Abrir carrinho">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span class="hidden sm:inline text-sm font-semibold">Carrinho</span>
+            <span id="cartCount" class="absolute -top-1 -right-1 min-w-[22px] h-[22px] px-1 rounded-full bg-brand text-white text-xs font-bold grid place-items-center">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Busca (mobile) -->
+      <form class="md:hidden pb-3" role="search" onsubmit="return false">
+        <div class="relative">
+          <input id="searchMobile" type="search" placeholder="Buscar produtos..." aria-label="Buscar produtos"
+            class="w-full h-11 pl-5 pr-12 rounded-full border-2 border-gray-200 bg-paper focus:bg-white focus:border-brand outline-none">
+          <i class="fa-solid fa-magnifying-glass absolute right-5 top-3.5 text-gray-400"></i>
+        </div>
+      </form>
+    </div>
+
+    <!-- Menu de categorias (desktop) -->
+    <nav class="hidden lg:block border-t border-gray-100" aria-label="Categorias">
+      <ul id="navCats" class="max-w-7xl mx-auto px-4 flex items-center justify-center gap-1 text-sm font-medium"></ul>
+    </nav>
+  </header>
+
+  <!-- Menu lateral (mobile) -->
+  <div id="menuOverlay" class="overlay fixed inset-0 bg-black/50 z-50 lg:hidden"></div>
+  <aside id="menuDrawer" class="drawer fixed top-0 right-auto left-0 h-full w-72 max-w-[85%] bg-white z-50 lg:hidden shadow-2xl" style="transform: translateX(-100%)">
+    <div class="flex items-center justify-between p-4 border-b">
+      <strong class="text-lg">Categorias</strong>
+      <button id="closeMenu" class="w-9 h-9 rounded-full hover:bg-gray-100" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <ul id="mobileCats" class="p-2"></ul>
+  </aside>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero-bg text-white">
+      <div class="max-w-7xl mx-auto px-4 py-14 md:py-20 grid md:grid-cols-2 gap-10 items-center">
+        <div>
+          <span class="inline-flex items-center gap-2 bg-white/15 backdrop-blur px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold">
+            <i class="fa-solid fa-star text-yellow-300"></i> Personalizado com a sua marca ou ideia
+          </span>
+          <h1 class="mt-5 text-4xl md:text-6xl font-extrabold leading-tight">
+            Brindes que <span class="underline decoration-yellow-300 decoration-4 underline-offset-4">contam</span> a sua história
+          </h1>
+          <p class="mt-5 text-base md:text-lg text-white/90 max-w-xl">
+            Copos, sacolas, agendas e muito mais, criados do seu jeito. Escolha os produtos, monte o pedido e finalize direto no WhatsApp.
+          </p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a href="#produtos" class="inline-flex items-center gap-2 bg-white text-brand font-bold px-7 py-3.5 rounded-full shadow-lg hover:scale-105 transition">
+              Ver produtos <i class="fa-solid fa-arrow-down"></i>
+            </a>
+            <a data-wa="Olá! Quero fazer um orçamento de brindes personalizados." target="_blank" rel="noopener"
+               class="wa-link inline-flex items-center gap-2 bg-ink text-white font-bold px-7 py-3.5 rounded-full hover:bg-black transition cursor-pointer">
+              <i class="fa-brands fa-whatsapp text-green-400 text-xl"></i> Pedir orçamento
+            </a>
+          </div>
+          <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/90">
+            <li><i class="fa-solid fa-check mr-1.5"></i> Arte personalizada</li>
+            <li><i class="fa-solid fa-check mr-1.5"></i> Atendimento direto</li>
+            <li><i class="fa-solid fa-check mr-1.5"></i> Pedidos em quantidade</li>
+          </ul>
+        </div>
+
+        <div class="hidden md:grid grid-cols-2 gap-4" aria-hidden="true">
+          <div class="rounded-3xl bg-white/15 backdrop-blur p-8 grid place-items-center aspect-square rotate-[-3deg]"><i class="fa-solid fa-glass-water text-7xl"></i></div>
+          <div class="rounded-3xl bg-white p-8 grid place-items-center aspect-square rotate-[3deg] text-brand mt-8"><i class="fa-solid fa-bag-shopping text-7xl"></i></div>
+          <div class="rounded-3xl bg-white p-8 grid place-items-center aspect-square rotate-[2deg] text-violet-brand -mt-4"><i class="fa-solid fa-book-open text-7xl"></i></div>
+          <div class="rounded-3xl bg-white/15 backdrop-blur p-8 grid place-items-center aspect-square rotate-[-2deg]"><i class="fa-solid fa-gift text-7xl"></i></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Diferenciais -->
+    <section class="bg-white border-b border-gray-100">
+      <div class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+        <div class="flex items-center gap-3"><i class="fa-solid fa-palette text-2xl text-brand"></i><span><strong class="block">Sua arte</strong>Layout sob medida</span></div>
+        <div class="flex items-center gap-3"><i class="fa-brands fa-whatsapp text-2xl text-brand"></i><span><strong class="block">Pedido rápido</strong>Finalize no WhatsApp</span></div>
+        <div class="flex items-center gap-3"><i class="fa-solid fa-boxes-stacked text-2xl text-brand"></i><span><strong class="block">Atacado e varejo</strong>Qualquer quantidade</span></div>
+        <div class="flex items-center gap-3"><i class="fa-solid fa-heart text-2xl text-brand"></i><span><strong class="block">Feito com carinho</strong>Acabamento caprichado</span></div>
+      </div>
+    </section>
+
+    <!-- Produtos -->
+    <section id="produtos" class="max-w-7xl mx-auto px-4 py-12">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-2xl md:text-3xl font-extrabold">Nossos produtos</h2>
+          <p id="resultInfo" class="text-gray-500 text-sm mt-1">Escolha e adicione ao carrinho</p>
+        </div>
+        <div class="flex items-center gap-2 text-sm">
+          <label for="sort" class="text-gray-500">Ordenar:</label>
+          <select id="sort" class="h-10 px-3 rounded-full border border-gray-200 bg-white focus:border-brand outline-none">
+            <option value="destaque">Destaque</option>
+            <option value="az">A–Z</option>
+            <option value="za">Z–A</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Chips de categoria -->
+      <div id="chips" class="flex gap-2 overflow-x-auto pb-3 -mx-4 px-4 mb-6"></div>
+
+      <div id="grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6"></div>
+
+      <div id="empty" class="hidden text-center py-16">
+        <i class="fa-regular fa-face-frown text-5xl text-gray-300"></i>
+        <p class="mt-4 text-lg font-semibold">Nenhum produto encontrado</p>
+        <p class="text-gray-500 text-sm">Não achou o que procura? Podemos criar sob encomenda.</p>
+        <a data-wa="Olá! Não encontrei o produto que procuro no site. Podem me ajudar?" target="_blank" rel="noopener"
+           class="wa-link cursor-pointer mt-5 inline-flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white font-semibold px-6 py-3 rounded-full">
+          <i class="fa-brands fa-whatsapp"></i> Falar no WhatsApp
+        </a>
+      </div>
+    </section>
+
+    <!-- Chamada final -->
+    <section class="px-4 pb-14">
+      <div class="max-w-7xl mx-auto hero-bg rounded-3xl text-white p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div>
+          <h2 class="text-2xl md:text-3xl font-extrabold">Tem uma ideia diferente?</h2>
+          <p class="text-white/90 mt-2">Conte para a gente e criamos o brinde perfeito para o seu evento ou negócio.</p>
+        </div>
+        <a data-wa="Olá! Tenho uma ideia de produto personalizado e gostaria de conversar." target="_blank" rel="noopener"
+           class="wa-link cursor-pointer shrink-0 inline-flex items-center gap-2 bg-white text-brand font-bold px-8 py-4 rounded-full hover:scale-105 transition">
+          <i class="fa-brands fa-whatsapp text-xl"></i> Chamar no WhatsApp
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé -->
+  <footer id="contato" class="bg-ink text-gray-300">
+    <div class="max-w-7xl mx-auto px-4 py-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-8 text-sm">
+      <div>
+        <div class="flex items-center gap-2 mb-4">
+          <span class="w-10 h-10 rounded-xl hero-bg grid place-items-center text-white"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+          <span class="text-white font-extrabold text-lg">Impresso Criativo</span>
+        </div>
+        <p>Brindes e impressos personalizados feitos com criatividade e carinho.</p>
+      </div>
+
+      <div>
+        <h3 class="text-white font-semibold mb-4">Institucional</h3>
+        <ul class="space-y-2">
+          <li><a href="#topo" class="hover:text-brand">Início</a></li>
+          <li><a href="#produtos" class="hover:text-brand">Produtos</a></li>
+          <li><a href="#" class="hover:text-brand">Sobre nós</a></li>
+          <li><a href="#" class="hover:text-brand">Política de trocas</a></li>
+          <li><a href="#" class="hover:text-brand">Termos e privacidade</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-white font-semibold mb-4">Contato</h3>
+        <ul class="space-y-3">
+          <li><i class="fa-brands fa-whatsapp text-brand w-5"></i> (93) 98402-1739</li>
+          <li><i class="fa-brands fa-instagram text-brand w-5"></i> <a class="hover:text-brand" href="https://instagram.com/impressocriativoo" target="_blank" rel="noopener">@impressocriativoo</a></li>
+          <li><i class="fa-solid fa-location-dot text-brand w-5"></i> Santarém - PA</li>
+          <li><i class="fa-regular fa-clock text-brand w-5"></i> Seg a Sex, horário comercial</li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-white font-semibold mb-4">Como comprar</h3>
+        <ol class="space-y-2 list-decimal list-inside">
+          <li>Escolha os produtos</li>
+          <li>Adicione ao carrinho</li>
+          <li>Envie o pedido pelo WhatsApp</li>
+          <li>Aprove a arte e receba</li>
+        </ol>
+      </div>
+    </div>
+    <div class="border-t border-white/10 text-center text-xs py-5 text-gray-500">
+      © <span id="year"></span> Impresso Criativo. Todos os direitos reservados.
+    </div>
+  </footer>
+
+  <!-- Carrinho -->
+  <div id="cartOverlay" class="overlay fixed inset-0 bg-black/50 z-50"></div>
+  <aside id="cartDrawer" class="drawer fixed top-0 right-0 h-full w-full sm:w-[420px] bg-white z-50 shadow-2xl flex flex-col" aria-label="Carrinho">
+    <div class="flex items-center justify-between p-5 border-b">
+      <h2 class="text-lg font-bold"><i class="fa-solid fa-bag-shopping text-brand mr-2"></i>Seu carrinho</h2>
+      <button id="closeCart" class="w-9 h-9 rounded-full hover:bg-gray-100" aria-label="Fechar carrinho"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="cartItems" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+    <div class="p-5 border-t bg-paper">
+      <label for="obs" class="text-xs font-semibold text-gray-600">Observações (cores, arte, prazo...)</label>
+      <textarea id="obs" rows="2" class="w-full mt-1 mb-3 p-3 rounded-xl border border-gray-200 focus:border-brand outline-none text-sm" placeholder="Ex.: preciso para o dia 20, com a logo da minha empresa"></textarea>
+      <button id="btnCheckout" class="w-full h-12 rounded-full bg-green-500 hover:bg-green-600 text-white font-bold flex items-center justify-center gap-2 transition disabled:opacity-50 disabled:cursor-not-allowed">
+        <i class="fa-brands fa-whatsapp text-xl"></i> Finalizar pelo WhatsApp
+      </button>
+      <button id="btnClear" class="w-full mt-2 text-xs text-gray-500 hover:text-brand">Esvaziar carrinho</button>
+    </div>
+  </aside>
+
+  <!-- WhatsApp flutuante -->
+  <a data-wa="Olá! Vim pelo site e gostaria de fazer um orçamento." target="_blank" rel="noopener" aria-label="Falar no WhatsApp"
+     class="wa-link pulse-ring cursor-pointer fixed bottom-5 right-5 z-30 w-14 h-14 rounded-full bg-[#25d366] text-white grid place-items-center text-3xl shadow-xl hover:scale-110 transition">
+    <i class="fa-brands fa-whatsapp"></i>
+  </a>
+
+  <div id="toast" class="toast fixed bottom-24 left-1/2 z-[60] bg-ink text-white text-sm px-5 py-3 rounded-full shadow-xl"></div>
+
+  <script>
+    /* ====== CONFIGURAÇÃO (edite aqui) ====== */
+    const WHATSAPP = '5593984021739';
+
+    // Para usar foto real, preencha "img" com o caminho (ex.: 'img/copo-long-drink.jpg').
+    // Para mostrar preço, preencha "price" (número). Sem preço, o site mostra "Sob orçamento".
+    const PRODUCTS = [
+      { id: 1,  name: 'Copo Long Drink Personalizado',   cat: 'Copos e Canecas',   icon: 'fa-glass-water',      desc: 'Copo long drink com sua arte, ótimo para eventos e lembrancinhas.', tag: 'Mais pedido', from: '#e91e63', to: '#ff6090' },
+      { id: 2,  name: 'Copo Térmico com Tampa',          cat: 'Copos e Canecas',   icon: 'fa-mug-hot',          desc: 'Copo térmico com tampa e canudo, personalizado com nome ou logo.', tag: 'Novo', from: '#7c3aed', to: '#a78bfa' },
+      { id: 3,  name: 'Caneca de Cerâmica',              cat: 'Copos e Canecas',   icon: 'fa-mug-saucer',       desc: 'Caneca branca com impressão em alta qualidade, resistente e durável.', from: '#d81b60', to: '#f48fb1' },
+      { id: 4,  name: 'Squeeze Personalizado',           cat: 'Copos e Canecas',   icon: 'fa-bottle-water',     desc: 'Garrafa squeeze para brindes corporativos e escolares.', from: '#6d28d9', to: '#c084fc' },
+      { id: 5,  name: 'Sacola de Papel Personalizada',   cat: 'Sacolas',           icon: 'fa-bag-shopping',     desc: 'Sacolas com a identidade da sua marca. Vários tamanhos.', tag: 'Mais pedido', from: '#e91e63', to: '#ff80ab' },
+      { id: 6,  name: 'Ecobag Personalizada',            cat: 'Sacolas',           icon: 'fa-basket-shopping',  desc: 'Ecobag de algodão cru, ideal para eventos e lojas.', from: '#9333ea', to: '#d8b4fe' },
+      { id: 7,  name: 'Sacolinha de Lembrancinha',       cat: 'Sacolas',           icon: 'fa-gift',             desc: 'Sacolinhas para festas, aniversários e datas especiais.', from: '#ec4899', to: '#f9a8d4' },
+      { id: 8,  name: 'Agenda Personalizada 2027',       cat: 'Agendas e Cadernos',icon: 'fa-book-bookmark',    desc: 'Agenda com capa personalizada e miolo completo para 2027.', tag: 'Novo', from: '#7c3aed', to: '#e91e63' },
+      { id: 9,  name: 'Caderno Personalizado',           cat: 'Agendas e Cadernos',icon: 'fa-book-open',        desc: 'Caderno com capa exclusiva, para escola, empresa ou presente.', from: '#be185d', to: '#f472b6' },
+      { id: 10, name: 'Calendário 2027 Personalizado',   cat: 'Agendas e Cadernos',icon: 'fa-calendar-days',    desc: 'Calendários de mesa e parede com a sua marca.', from: '#5b21b6', to: '#a78bfa' },
+      { id: 11, name: 'Chaveiro Personalizado',          cat: 'Brindes',           icon: 'fa-key',              desc: 'Chaveiros em acrílico e outros materiais, com sua arte.', from: '#e91e63', to: '#fb7185' },
+      { id: 12, name: 'Caneta Personalizada',            cat: 'Brindes',           icon: 'fa-pen',              desc: 'Canetas com nome ou logo, perfeitas para brindes em quantidade.', from: '#7e22ce', to: '#c084fc' },
+      { id: 13, name: 'Kit Brinde Personalizado',        cat: 'Brindes',           icon: 'fa-box-open',         desc: 'Monte um kit com os itens que quiser. Fale com a gente!', tag: 'Sob medida', from: '#db2777', to: '#a855f7' },
+      { id: 14, name: 'Adesivos e Etiquetas',            cat: 'Papelaria',         icon: 'fa-note-sticky',      desc: 'Adesivos e etiquetas em vários formatos e acabamentos.', from: '#c026d3', to: '#f0abfc' },
+      { id: 15, name: 'Cartão de Visita',                cat: 'Papelaria',         icon: 'fa-id-card',          desc: 'Cartões com acabamento profissional para o seu negócio.', from: '#e91e63', to: '#7c3aed' },
+      { id: 16, name: 'Topo de Bolo e Festa',            cat: 'Papelaria',         icon: 'fa-cake-candles',     desc: 'Topos, tags e itens de papelaria personalizada para festas.', from: '#f43f5e', to: '#fda4af' }
+    ];
+
+    /* ====== ESTADO ====== */
+    const CATS = ['Todos', ...new Set(PRODUCTS.map(p => p.cat))];
+    let state = { cat: 'Todos', q: '', sort: 'destaque', cart: loadCart() };
+
+    const $ = s => document.querySelector(s);
+    const brl = n => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+    function loadCart() {
+      try { return JSON.parse(localStorage.getItem('ic_cart')) || {}; } catch (e) { return {}; }
+    }
+    function saveCart() {
+      try { localStorage.setItem('ic_cart', JSON.stringify(state.cart)); } catch (e) {}
+    }
+
+    /* ====== WHATSAPP ====== */
+    const waUrl = msg => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
+    document.querySelectorAll('.wa-link').forEach(a => {
+      a.href = waUrl(a.dataset.wa);
+    });
+
+    /* ====== CATEGORIAS ====== */
+    function renderCats() {
+      const active = c => c === state.cat;
+      $('#navCats').innerHTML = CATS.map(c => `
+        <li><button data-cat="${esc(c)}" class="px-4 py-3 border-b-2 transition ${active(c) ? 'border-brand text-brand font-semibold' : 'border-transparent hover:text-brand'}">${esc(c)}</button></li>`).join('');
+      $('#mobileCats').innerHTML = CATS.map(c => `
+        <li><button data-cat="${esc(c)}" class="w-full text-left px-4 py-3 rounded-lg ${active(c) ? 'bg-brand-soft text-brand font-semibold' : 'hover:bg-gray-50'}">${esc(c)}</button></li>`).join('');
+      $('#chips').innerHTML = CATS.map(c => `
+        <button data-cat="${esc(c)}" class="shrink-0 px-4 py-2 rounded-full text-sm font-medium border transition ${active(c) ? 'bg-brand border-brand text-white' : 'bg-white border-gray-200 hover:border-brand hover:text-brand'}">${esc(c)}</button>`).join('');
+    }
+
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-cat]');
+      if (!b) return;
+      state.cat = b.dataset.cat;
+      closeMenu();
+      renderCats(); renderGrid();
+      if (window.scrollY < 300) document.getElementById('produtos').scrollIntoView();
+    });
+
+    /* ====== GRID ====== */
+    function filtered() {
+      let list = PRODUCTS.filter(p =>
+        (state.cat === 'Todos' || p.cat === state.cat) &&
+        (!state.q || norm(p.name + ' ' + p.cat + ' ' + p.desc).includes(norm(state.q))));
+      if (state.sort === 'az') list = [...list].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+      if (state.sort === 'za') list = [...list].sort((a, b) => b.name.localeCompare(a.name, 'pt-BR'));
+      return list;
+    }
+
+    function renderGrid() {
+      const list = filtered();
+      $('#empty').classList.toggle('hidden', list.length > 0);
+      $('#resultInfo').textContent = list.length === PRODUCTS.length
+        ? `${list.length} produtos disponíveis`
+        : `${list.length} ${list.length === 1 ? 'produto encontrado' : 'produtos encontrados'}`;
+
+      $('#grid').innerHTML = list.map(p => {
+        const media = p.img
+          ? `<img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" class="w-full h-full object-cover">`
+          : `<div class="w-full h-full grid place-items-center" style="background:linear-gradient(135deg, ${p.from}, ${p.to})">
+               <i class="big fa-solid ${p.icon} text-white text-6xl md:text-7xl drop-shadow-lg transition-transform duration-300"></i>
+             </div>`;
+        const price = p.price ? `<span class="text-lg font-extrabold text-brand">${brl(p.price)}</span>` : `<span class="text-sm font-semibold text-violet-brand">Sob orçamento</span>`;
+        return `
+        <article class="product-card group bg-white rounded-2xl overflow-hidden border border-gray-100 hover:shadow-xl hover:-translate-y-1 transition duration-300 flex flex-col">
+          <div class="card-img relative overflow-hidden">
+            ${media}
+            ${p.tag ? `<span class="absolute top-3 left-3 bg-white text-brand text-[11px] font-bold px-2.5 py-1 rounded-full shadow">${esc(p.tag)}</span>` : ''}
+            <button class="quick absolute bottom-3 left-3 right-3 bg-ink/90 hover:bg-brand text-white text-sm font-semibold py-2.5 rounded-full" data-add="${p.id}">
+              <i class="fa-solid fa-plus mr-1"></i> Adicionar
+            </button>
+          </div>
+          <div class="p-4 flex flex-col flex-1">
+            <span class="text-[11px] uppercase tracking-wide text-gray-400 font-semibold">${esc(p.cat)}</span>
+            <h3 class="font-semibold leading-snug mt-1">${esc(p.name)}</h3>
+            <p class="text-xs text-gray-500 mt-1.5 line-clamp-2 hidden sm:block">${esc(p.desc)}</p>
+            <div class="mt-auto pt-3 flex items-center justify-between gap-2">
+              ${price}
+              <button class="sm:hidden w-9 h-9 rounded-full bg-brand text-white" data-add="${p.id}" aria-label="Adicionar ${esc(p.name)}"><i class="fa-solid fa-plus"></i></button>
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    /* ====== CARRINHO ====== */
+    function cartEntries() {
+      return Object.entries(state.cart)
+        .map(([id, qty]) => ({ p: PRODUCTS.find(x => x.id == id), qty }))
+        .filter(x => x.p && x.qty > 0);
+    }
+
+    function renderCart() {
+      const items = cartEntries();
+      const total = items.reduce((s, x) => s + x.qty, 0);
+      $('#cartCount').textContent = total;
+      $('#btnCheckout').disabled = total === 0;
+
+      $('#cartItems').innerHTML = items.length ? items.map(({ p, qty }) => `
+        <div class="flex items-center gap-3">
+          <div class="w-16 h-16 rounded-xl shrink-0 grid place-items-center overflow-hidden" style="background:linear-gradient(135deg, ${p.from}, ${p.to})">
+            ${p.img ? `<img src="${esc(p.img)}" alt="" class="w-full h-full object-cover">` : `<i class="fa-solid ${p.icon} text-white text-2xl"></i>`}
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="font-semibold text-sm leading-tight">${esc(p.name)}</p>
+            <p class="text-xs text-gray-500">${p.price ? brl(p.price) : 'Sob orçamento'}</p>
+            <div class="mt-2 inline-flex items-center border border-gray-200 rounded-full">
+              <button class="w-8 h-8 hover:text-brand" data-dec="${p.id}" aria-label="Diminuir"><i class="fa-solid fa-minus text-xs"></i></button>
+              <span class="w-8 text-center text-sm font-semibold">${qty}</span>
+              <button class="w-8 h-8 hover:text-brand" data-inc="${p.id}" aria-label="Aumentar"><i class="fa-solid fa-plus text-xs"></i></button>
+            </div>
+          </div>
+          <button class="w-8 h-8 text-gray-400 hover:text-brand" data-rm="${p.id}" aria-label="Remover"><i class="fa-regular fa-trash-can"></i></button>
+        </div>`).join('')
+        : `<div class="text-center text-gray-500 py-16">
+             <i class="fa-solid fa-bag-shopping text-5xl text-gray-200"></i>
+             <p class="mt-4 font-semibold text-ink">Seu carrinho está vazio</p>
+             <p class="text-sm">Adicione produtos para montar seu pedido.</p>
+           </div>`;
+      $('#btnClear').classList.toggle('hidden', items.length === 0);
+    }
+
+    function addToCart(id) {
+      state.cart[id] = (state.cart[id] || 0) + 1;
+      saveCart(); renderCart();
+      toast('Adicionado ao carrinho');
+    }
+
+    document.addEventListener('click', e => {
+      const t = e.target.closest('[data-add],[data-inc],[data-dec],[data-rm]');
+      if (!t) return;
+      if (t.dataset.add) return addToCart(t.dataset.add);
+      const id = t.dataset.inc || t.dataset.dec || t.dataset.rm;
+      if (t.dataset.inc) state.cart[id] = (state.cart[id] || 0) + 1;
+      if (t.dataset.dec) state.cart[id] = Math.max(0, (state.cart[id] || 0) - 1);
+      if (t.dataset.rm) delete state.cart[id];
+      if (state.cart[id] === 0) delete state.cart[id];
+      saveCart(); renderCart();
+    });
+
+    $('#btnClear').addEventListener('click', () => { state.cart = {}; saveCart(); renderCart(); });
+
+    $('#btnCheckout').addEventListener('click', () => {
+      const items = cartEntries();
+      if (!items.length) return;
+      const lines = items.map(({ p, qty }) => `• ${qty}x ${p.name}`).join('\n');
+      const obs = $('#obs').value.trim();
+      const msg = `Olá! Gostaria de um orçamento para os itens abaixo:\n\n${lines}${obs ? `\n\nObservações: ${obs}` : ''}\n\nPedido feito pelo site.`;
+      window.open(waUrl(msg), '_blank', 'noopener');
+    });
+
+    /* ====== DRAWERS ====== */
+    function openCart()  { $('#cartDrawer').classList.add('open'); $('#cartOverlay').classList.add('open'); document.body.style.overflow = 'hidden'; }
+    function closeCart() { $('#cartDrawer').classList.remove('open'); $('#cartOverlay').classList.remove('open'); document.body.style.overflow = ''; }
+    function openMenu()  { $('#menuDrawer').style.transform = 'translateX(0)'; $('#menuOverlay').classList.add('open'); }
+    function closeMenu() { $('#menuDrawer').style.transform = 'translateX(-100%)'; $('#menuOverlay').classList.remove('open'); }
+
+    $('#btnCart').addEventListener('click', openCart);
+    $('#closeCart').addEventListener('click', closeCart);
+    $('#cartOverlay').addEventListener('click', closeCart);
+    $('#btnMenu').addEventListener('click', openMenu);
+    $('#closeMenu').addEventListener('click', closeMenu);
+    $('#menuOverlay').addEventListener('click', closeMenu);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeCart(); closeMenu(); } });
+
+    /* ====== BUSCA E ORDENAÇÃO ====== */
+    function onSearch(v) {
+      state.q = v.trim();
+      $('#search').value = v; $('#searchMobile').value = v;
+      renderGrid();
+    }
+    $('#search').addEventListener('input', e => onSearch(e.target.value));
+    $('#searchMobile').addEventListener('input', e => onSearch(e.target.value));
+    $('#searchForm').addEventListener('submit', () => document.getElementById('produtos').scrollIntoView());
+    $('#sort').addEventListener('change', e => { state.sort = e.target.value; renderGrid(); });
+
+    /* ====== TOAST ====== */
+    let toastTimer;
+    function toast(msg) {
+      const t = $('#toast');
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+    }
+
+    /* ====== INIT ====== */
+    $('#year').textContent = new Date().getFullYear();
+    renderCats(); renderGrid(); renderCart();
+  </script>
+</body>
+</html>
